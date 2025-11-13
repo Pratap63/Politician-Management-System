@@ -1,0 +1,147 @@
+﻿@page
+@model LoginModel
+@{
+    ViewData["Title"] = "Log In";
+}
+
+@functions {
+    private string GetProviderIconClass(string providerName)
+    {
+        if (string.IsNullOrWhiteSpace(providerName))
+            return "bi-box-arrow-in-right";
+
+        providerName = providerName.ToLowerInvariant();
+
+        return providerName switch
+        {
+            var s when s.Contains("google") => "bi-google",
+            var s when s.Contains("facebook") => "bi-facebook",
+            var s when s.Contains("microsoft") || s.Contains("azure") => "bi-microsoft",
+            var s when s.Contains("twitter") => "bi-twitter-x",
+            _ => "bi-box-arrow-in-right"
+        };
+    }
+}
+
+<style>
+    body {
+        background: linear-gradient(135deg, #1e3c72, #2a5298);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    .login-card {
+        background: #fff;
+        border-radius: 14px;
+        padding: 2.5rem;
+        max-width: 440px;
+        width: 100%;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        animation: fadeIn 0.6s ease-in;
+    }
+
+    @@keyframes fadeIn {
+        from
+
+    {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    }
+
+    .btn-login {
+        background: linear-gradient(90deg, #1e3c72, #2a5298);
+        border: none;
+        transition: all 0.2s ease;
+    }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            opacity: 0.9;
+        }
+
+    .external-login-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    .text-small a {
+        color: #2a5298;
+        text-decoration: none;
+    }
+
+        .text-small a:hover {
+            text-decoration: underline;
+        }
+</style>
+
+<div class="login-card">
+    <h2 class="text-center mb-4 fw-bold">Welcome Back</h2>
+
+    <form id="account" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+
+        <div class="form-floating mb-3">
+            <input asp-for="Input.Email" class="form-control" autocomplete="username" placeholder="name@example.com" />
+            <label asp-for="Input.Email">Email</label>
+            <span asp-validation-for="Input.Email" class="text-danger"></span>
+        </div>
+
+        <div class="form-floating mb-3">
+            <input asp-for="Input.Password" class="form-control" autocomplete="current-password" placeholder="Password" type="password" />
+            <label asp-for="Input.Password">Password</label>
+            <span asp-validation-for="Input.Password" class="text-danger"></span>
+        </div>
+
+        <div class="form-check mb-3">
+            <input class="form-check-input" asp-for="Input.RememberMe" />
+            <label asp-for="Input.RememberMe" class="form-check-label">
+                @Html.DisplayNameFor(m => m.Input.RememberMe)
+            </label>
+        </div>
+
+        <button id="login-submit" type="submit" class="w-100 btn btn-lg btn-login text-white mb-3">
+            Log In
+        </button>
+
+        <div class="text-center text-small mb-3">
+            <a asp-page="./ForgotPassword" class="d-block mb-1">Forgot your password?</a>
+            <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl" class="d-block mb-1">Create a new account</a>
+            <a asp-page="./ResendEmailConfirmation" class="d-block">Resend email confirmation</a>
+        </div>
+    </form>
+
+    @if ((Model.ExternalLogins?.Count ?? 0) > 0)
+    {
+        <hr />
+        <div class="text-center mb-2 text-muted">Or continue with</div>
+        <form id="external-account"
+              asp-page="./ExternalLogin"
+              asp-route-returnUrl="@Model.ReturnUrl"
+              method="post"
+              class="d-flex flex-column gap-2">
+            @foreach (var p in Model.ExternalLogins!)
+            {
+                var iconClass = GetProviderIconClass(p.Name);
+                <button type="submit" class="btn btn-outline-dark external-login-btn" name="provider" value="@p.Name">
+                    <i class="bi @iconClass"></i> @p.DisplayName
+                </button>
+            }
+        </form>
+    }
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

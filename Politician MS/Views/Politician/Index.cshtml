@@ -1,0 +1,162 @@
+﻿@model IEnumerable<Politician_MS.ViewModel.PoliticianViewModel>
+@{
+    ViewData["Title"] = "Politicians";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold">All Politicians</h3>
+
+        <div class="input-group" style="max-width: 300px;">
+            <input id="searchInput" type="text" class="form-control" placeholder="Search by name or party..." />
+            <span class="input-group-text bg-dark text-white">
+                <i class="bi bi-search"></i>
+            </span>
+        </div>
+    </div>
+
+    <div class="table-responsive shadow-sm rounded">
+        <table id="politiciansTable" class="table table-hover align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Name</th>
+                    <th>Designation</th>
+                    <th>Party</th>
+                    <th>Constituency</th>
+                    <th>Date of Birth</th>
+                    <th>Gender</th>
+                    <th>Address</th>
+                    <th class="text-center">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var politician in Model)
+                {
+                    <tr>
+  
+                        <td>
+                            @politician.Honorific
+                            <strong>
+                                <a href="https://www.google.com/search?q=@Uri.EscapeDataString(politician.Name)"
+                                   target="_blank"
+                                   class="text-decoration-none text-dark hover-link">
+                                    @politician.Name
+                                </a>
+                            </strong>
+                        </td>
+
+                        <td>@politician.DesignationTitle</td>
+                        <td>@politician.Party</td>
+                        <td>@politician.Constituency</td>
+                        <td>@politician.DateOfBirth.ToString("dd-MMM-yyyy")</td>
+                        <td>@politician.Gender</td>
+                        <td>@politician.Address</td>
+                        <td class="text-center" style="white-space: nowrap;">
+                            <a asp-controller="Politician" asp-action="Edit" asp-route-id="@politician.Id"
+                               class="btn btn-outline-primary btn-sm me-2">
+                                <i class="bi bi-pencil-square"></i> Edit
+                            </a>
+                            <a asp-controller="Politician" asp-action="Delete" asp-route-id="@politician.Id"
+                               class="btn btn-outline-danger btn-sm"
+                               onclick="return confirm('Are you sure you want to delete this politician?')">
+                                <i class="bi bi-trash"></i> Delete
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination controls -->
+    <nav>
+        <ul id="pagination" class="pagination justify-content-center mt-4"></ul>
+    </nav>
+</div>
+
+@section Scripts {
+    <script>
+        // 🔍 Simple search filter
+        const searchInput = document.getElementById("searchInput");
+        const table = document.getElementById("politiciansTable");
+        const rows = Array.from(table.querySelectorAll("tbody tr"));
+        const rowsPerPage = 9; // Change this to control number of rows per page
+        let currentPage = 1;
+
+        function displayRows(page) {
+            const start = (page - 1) * rowsPerPage;
+            const end = start + rowsPerPage;
+
+            rows.forEach((row, index) => {
+                row.style.display = (index >= start && index < end) ? "" : "none";
+            });
+        }
+
+        function setupPagination() {
+            const pageCount = Math.ceil(rows.length / rowsPerPage);
+            const pagination = document.getElementById("pagination");
+            pagination.innerHTML = "";
+
+            for (let i = 1; i <= pageCount; i++) {
+                const li = document.createElement("li");
+                li.className = "page-item" + (i === currentPage ? " active" : "");
+                const a = document.createElement("a");
+                a.className = "page-link";
+                a.href = "#";
+                a.textContent = i;
+                a.addEventListener("click", function (e) {
+                    e.preventDefault();
+                    currentPage = i;
+                    displayRows(currentPage);
+                    setupPagination();
+                });
+                li.appendChild(a);
+                pagination.appendChild(li);
+            }
+        }
+
+        // Initial display
+        displayRows(currentPage);
+        setupPagination();
+
+        // Update pagination on search
+        searchInput.addEventListener("keyup", function () {
+            const filter = this.value.toLowerCase();
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(filter) ? "" : "none";
+            });
+            // Recalculate pagination after search
+            const visibleRows = rows.filter(row => row.style.display !== "none");
+            currentPage = 1;
+            const pageCount = Math.ceil(visibleRows.length / rowsPerPage);
+            const pagination = document.getElementById("pagination");
+            pagination.innerHTML = "";
+            for (let i = 1; i <= pageCount; i++) {
+                const li = document.createElement("li");
+                li.className = "page-item" + (i === currentPage ? " active" : "");
+                const a = document.createElement("a");
+                a.className = "page-link";
+                a.href = "#";
+                a.textContent = i;
+                a.addEventListener("click", function (e) {
+                    e.preventDefault();
+                    currentPage = i;
+                    visibleRows.forEach((row, index) => {
+                        row.style.display = (index >= (i - 1) * rowsPerPage && index < i * rowsPerPage) ? "" : "none";
+                    });
+                    setupPagination();
+                });
+                li.appendChild(a);
+                pagination.appendChild(li);
+            }
+            // Show first page after search
+            visibleRows.forEach((row, index) => {
+                row.style.display = (index < rowsPerPage) ? "" : "none";
+            });
+        });
+    </script>
+
+    <!-- ✅ Bootstrap Icons (if not already included) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" />
+}
